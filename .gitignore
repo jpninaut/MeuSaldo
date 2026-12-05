@@ -1,0 +1,15 @@
+# Arquivos temporários
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Dependências
+node_modules/
+
+# Configurações locais
+.env
+.vscode/
+
+# Cópia original preservada localmente
+00_Originais/

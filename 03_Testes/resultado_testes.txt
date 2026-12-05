@@ -1,0 +1,41 @@
+Microsoft Windows [versão 10.0.26300.10075]
+(c) Microsoft Corporation. Todos os direitos reservados.
+
+C:\Users\jpfag>cd /d "C:\Users\jpfag\OneDrive\CEUB\Matérias 1º ano\2º SEMESTRE\Engenharia de Software\Meu Saldo - Projeto Integrador\03_Testes"
+
+C:\Users\jpfag\OneDrive\CEUB\Matérias 1º ano\2º SEMESTRE\Engenharia de Software\Meu Saldo - Projeto Integrador\03_Testes>node --test meusaldo.test.js
+✔ Deve calcular corretamente as receitas (0.4304ms)
+✔ Deve calcular corretamente as despesas (0.0598ms)
+✔ Deve calcular corretamente as reservas (0.0403ms)
+✔ Deve calcular corretamente o saldo disponível (0.0385ms)
+✔ Deve identificar quando as despesas superam as receitas (0.0483ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.8106
+
+C:\Users\jpfag\OneDrive\CEUB\Matérias 1º ano\2º SEMESTRE\Engenharia de Software\Meu Saldo - Projeto Integrador\03_Testes>node --test meusaldo.test.js
+✔ Calcula corretamente as receitas (0.5046ms)
+✔ Calcula corretamente as despesas (0.0625ms)
+✔ Calcula corretamente as reservas (0.037ms)
+✔ Calcula corretamente o saldo disponível (0.033ms)
+✔ Identifica saldo negativo (0.0453ms)
+✔ Filtra somente os lançamentos do mês selecionado (0.0532ms)
+✔ Não mistura lançamentos de meses diferentes (0.0336ms)
+✔ Aceita uma data válida (0.7472ms)
+✔ Rejeita uma data inexistente (0.1261ms)
+✔ Rejeita uma data em formato incorreto (0.0946ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.4427
+
+C:\Users\jpfag\OneDrive\CEUB\Matérias 1º ano\2º SEMESTRE\Engenharia de Software\Meu Saldo - Projeto Integrador\03_Testes>

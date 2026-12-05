@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeuSaldo — Gestão Financeira Pessoal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #F8F7F4;
+      --bg-card: #FFFFFF;
+      --navy: #14274E;
+      --navy-hover: #1C3568;
+      --gold: #B8964F;
+      --gold-soft: rgba(184, 150, 79, 0.14);
+      --green: #2E7D5B;
+      --green-soft: rgba(46, 125, 91, 0.10);
+      --red: #B3261E;
+      --red-soft: rgba(179, 38, 30, 0.09);
+      --text-main: #1F2937;
+      --text-muted: #6B7280;
+      --border-subtle: #E5E2DC;
+      --shadow-card: 0 4px 20px rgba(20, 39, 78, 0.04);
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Playfair Display', Georgia, serif;
+      letter-spacing: -0.01em;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Cabeçalho */
+    header {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      border-bottom: 2px solid var(--gold);
+      padding: 1.15rem 2rem;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      background: rgba(184, 150, 79, 0.08);
+    }
+
+    .brand-text h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.75rem;
+      color: #D6CFC2;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.3rem;
+      border-radius: 8px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #E5E7EB;
+      padding: 0.55rem 1.1rem;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-btn.active {
+      background: #FFFFFF;
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 2.25rem auto;
+      padding: 0 2rem 4rem;
+    }
+
+    /* Banner Alerta Saldo Negativo */
+    .alert-banner {
+      display: none;
+      background-color: var(--red-soft);
+      border: 1px solid rgba(179, 38, 30, 0.35);
+      border-left: 4px solid var(--red);
+      color: var(--red);
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius);
+      margin-bottom: 1.75rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
+
+    .section-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .section-top h2 {
+      font-size: 1.75rem;
+      color: var(--navy);
+    }
+
+    .section-top p {
+      color: var(--text-muted);
+      font-size: 0.925rem;
+      margin-top: 0.2rem;
+    }
+
+    .month-filter {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .month-filter label {
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .month-filter input {
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font: inherit;
+    }
+
+    .btn-primary {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      border: 1px solid var(--navy);
+      padding: 0.75rem 1.45rem;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--navy-hover);
+    }
+
+    .btn-primary .gold-plus {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .btn-secondary {
+      background-color: #FFFFFF;
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 0.7rem 1.25rem;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background-color: #F3F1EC;
+    }
+
+    /* Cards KPI (4 colunas para incluir Reserva de Emergência) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 1020px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 580px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.5rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gold);
+      opacity: 0.65;
+    }
+
+    .kpi-card.reserve-card {
+      background: #FCFBF7;
+      border-color: rgba(184, 150, 79, 0.45);
+    }
+
+    .kpi-card.reserve-card::after {
+      background: var(--gold);
+      opacity: 1;
+    }
+
+    .kpi-card.negative-card {
+      border-color: rgba(179, 38, 30, 0.4);
+      background: #FFFBFB;
+    }
+
+    .kpi-card.negative-card::after {
+      background: var(--red);
+      opacity: 1;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-top: 0.6rem;
+      color: var(--navy);
+    }
+
+    .kpi-value.income {
+      color: var(--green);
+    }
+
+    .kpi-value.reserve {
+      color: #8A6D32;
+    }
+
+    .kpi-value.expense,
+    .kpi-value.negative {
+      color: var(--red);
+    }
+
+    .kpi-foot {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    /* Dashboard Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.45fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-header h3 {
+      font-size: 1.25rem;
+      color: var(--navy);
+    }
+
+    .gold-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #8A6D32;
+      background: var(--gold-soft);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    /* Gráfico Donut */
+    .donut-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .donut-canvas-box {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+
+    .donut-center-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+      padding: 0 1rem;
+    }
+
+    .donut-center-label span {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .donut-center-label strong {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 0.15rem;
+    }
+
+    .donut-legend {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px dashed #ECE9E2;
+    }
+
+    .legend-item:last-child {
+      border-bottom: none;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--text-main);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-val {
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    /* Tabela de Extrato */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    td {
+      padding: 0.8rem 0.75rem;
+      border-bottom: 1px solid #F1EFEA;
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .cat-main {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .badge-type {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-receita {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .badge-despesa {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .badge-reserva {
+      background: var(--gold-soft);
+      color: #8A6D32;
+    }
+
+    .val-receita {
+      color: var(--green);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .val-despesa {
+      color: var(--red);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .val-reserva {
+      color: #8A6D32;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .btn-del {
+      background: transparent;
+      border: none;
+      color: #9CA3AF;
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 0.25rem 0.45rem;
+      border-radius: 4px;
+    }
+
+    .btn-del:hover {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+
+    .btn-edit {
+      background: transparent;
+      border: none;
+      color: var(--navy);
+      cursor: pointer;
+      font-size: 0.82rem;
+      padding: 0.25rem 0.4rem;
+      border-radius: 4px;
+      margin-right: 0.2rem;
+    }
+
+    .btn-edit:hover {
+      background: rgba(20, 39, 78, 0.08);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(15, 23, 42, 0.58);
+    }
+
+    .modal-overlay.visible {
+      display: flex;
+    }
+
+    .edit-modal {
+      width: min(100%, 440px);
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .edit-modal h3 {
+      color: var(--navy);
+      margin-bottom: 1rem;
+      font-size: 1.25rem;
+    }
+
+    .edit-field {
+      margin-bottom: 1rem;
+    }
+
+    .edit-field label {
+      display: block;
+      margin-bottom: 0.35rem;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .edit-field input,
+    .edit-field select {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      font: inherit;
+      background: #FFFFFF;
+    }
+
+    .edit-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 1.35rem;
+    }
+
+    .edit-modal-actions button {
+      border: none;
+      border-radius: 7px;
+      padding: 0.7rem 1rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-cancel-edit {
+      background: #F1F2F4;
+      color: var(--text-main);
+    }
+
+    .btn-save-edit {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* TELA DE LANÇAMENTO ÚNICO EM LOTE */
+    .batch-block {
+      margin-bottom: 1.75rem;
+    }
+
+    .batch-block.reserve-block {
+      background: #FCFBF7;
+      border-color: rgba(184, 150, 79, 0.5);
+    }
+
+    .batch-block-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .batch-block-title h3 {
+      font-size: 1.25rem;
+      color: var(--navy);
+    }
+
+    .inputs-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.15rem;
+    }
+
+    .inputs-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+    }
+
+    @media (max-width: 900px) {
+      .inputs-grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .inputs-grid-2, .inputs-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-card {
+      background: #FAF9F6;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .field-card:focus-within {
+      border-color: var(--navy);
+      background: #FFFFFF;
+    }
+
+    .field-card.income-field:focus-within {
+      border-color: var(--green);
+    }
+
+    .field-card.reserve-field {
+      background: #FFFFFF;
+      border-color: rgba(184, 150, 79, 0.45);
+    }
+
+    .field-card.reserve-field:focus-within {
+      border-color: var(--gold);
+    }
+
+    .field-card label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 0.45rem;
+    }
+
+    .field-card.income-field label {
+      color: var(--green);
+    }
+
+    .field-card.reserve-field label {
+      color: #8A6D32;
+    }
+
+    .money-input-wrap {
+      display: flex;
+      align-items: center;
+      background: #FFFFFF;
+      border: 1px solid #DCD8D0;
+      border-radius: 6px;
+      padding: 0 0.7rem;
+    }
+
+    .money-prefix {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 0.4rem;
+    }
+
+    .money-input-wrap input {
+      width: 100%;
+      border: none;
+      padding: 0.55rem 0;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .money-input-wrap input:focus {
+      outline: none;
+    }
+
+    .money-input-wrap input::placeholder {
+      font-weight: 400;
+      color: #B0ACA3;
+    }
+
+    /* Barra de Resumo e Finalizar */
+    .batch-footer {
+      position: sticky;
+      bottom: 1rem;
+      background: var(--navy);
+      color: #FFFFFF;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 1.15rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: 0 12px 30px rgba(20, 39, 78, 0.25);
+      margin-top: 2rem;
+    }
+
+    .preview-stats {
+      display: flex;
+      gap: 1.75rem;
+      flex-wrap: wrap;
+    }
+
+    .preview-item span {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #D6CFC2;
+    }
+
+    .preview-item strong {
+      font-size: 1.1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-finish {
+      background-color: var(--gold);
+      color: #14274E;
+      border: none;
+      padding: 0.85rem 1.75rem;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .btn-finish:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-emblem">M</div>
+        <div class="brand-text">
+          <h1>MeuSaldo</h1>
+          <span>Gestão Patrimonial &amp; Finanças Pessoais</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-btn active" id="tabBtnDashboard" onclick="switchTab('dashboard')">Painel Financeiro</button>
+        <button class="nav-btn" id="tabBtnLancar" onclick="switchTab('lancar')">Lançar Receitas, Despesas &amp; Reserva</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Alerta de Saldo Negativo -->
+    <div id="negativeAlert" class="alert-banner" role="alert">
+      <div>
+        <strong>Atenção — Saldo Negativo:</strong> Suas despesas e reservas superaram suas receitas no período.
+      </div>
+      <span class="tabular" id="alertBalanceBadge" style="font-weight:700;"></span>
+    </div>
+
+    <!-- ABA 1: PAINEL FINANCEIRO -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="section-top">
+        <div>
+          <h2>Visão Consolidada</h2>
+          <p>Acompanhe suas receitas, despesas individuais, reserva de emergência e saldo livre.</p>
+        </div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+          <div class="month-filter">
+            <label for="monthFilter">Consultar mês:</label>
+            <input type="month" id="monthFilter" aria-label="Filtrar lançamentos por mês" />
+          </div>
+          <button class="btn-secondary" onclick="clearAllData()">Limpar Tudo</button>
+          <button class="btn-primary" onclick="switchTab('lancar')">
+            <span class="gold-plus">+</span> Preencher Lançamentos
+          </button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <div class="kpi-label">
+            <span>Receitas Totais</span>
+            <span style="color: var(--green);">●</span>
+          </div>
+          <div class="kpi-value income tabular" id="kpiReceitas">R$ 0,00</div>
+          <div class="kpi-foot">Renda mensal + rendas extras</div>
+        </div>
+
+        <div class="card kpi-card">
+          <div class="kpi-label">
+            <span>Despesas Totais</span>
+            <span style="color: var(--red);">●</span>
+          </div>
+          <div class="kpi-value expense tabular" id="kpiDespesas">R$ 0,00</div>
+          <div class="kpi-foot">Contas e gastos do mês</div>
+        </div>
+
+        <div class="card kpi-card reserve-card">
+          <div class="kpi-label">
+            <span>Reserva de Emergência</span>
+            <span style="color: var(--gold);">★</span>
+          </div>
+          <div class="kpi-value reserve tabular" id="kpiReserva">R$ 0,00</div>
+          <div class="kpi-foot">Valor guardado / protegido</div>
+        </div>
+
+        <div class="card kpi-card" id="saldoCard">
+          <div class="kpi-label">
+            <span>Saldo Livre</span>
+            <span style="color: var(--navy);">◆</span>
+          </div>
+          <div class="kpi-value tabular" id="kpiSaldo">R$ 0,00</div>
+          <div class="kpi-foot" id="saldoStatusText">Receitas − Despesas − Reserva</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Destino das Saídas</h3>
+            <span class="gold-tag">Despesas + Reserva</span>
+          </div>
+
+          <div class="donut-wrapper">
+            <div class="donut-canvas-box">
+              <canvas id="donutChart"></canvas>
+              <div class="donut-center-label">
+                <span>Total Alocado</span>
+                <strong class="tabular" id="donutTotalCenter">R$ 0,00</strong>
+              </div>
+            </div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Extrato Detalhado</h3>
+            <span class="gold-tag" id="txCountBadge">0 itens</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Categoria</th>
+                  <th>Tipo</th>
+                  <th style="text-align:right;">Valor</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: LANÇAMENTO ÚNICO (TUDO DE UMA VEZ) -->
+    <section id="view-lancar" class="view-section">
+      <div class="section-top">
+        <div>
+          <h2>Lançamento Completo do Mês</h2>
+          <p>Preencha apenas os campos que desejar (deixe em branco o que não tiver) e clique em <strong>Finalizar</strong> no final.</p>
+        </div>
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--navy); display:block; margin-bottom:0.25rem;">Data de Referência</label>
+          <input type="date" id="batchDate" style="padding:0.55rem 0.8rem; border:1px solid var(--border-subtle); border-radius:8px; font-family:'Inter',sans-serif;" />
+        </div>
+      </div>
+
+      <!-- Bloco 1: Receitas -->
+      <div class="card batch-block">
+        <div class="batch-block-title">
+          <h3>1. Receitas (Entradas)</h3>
+          <span class="gold-tag">Opcional preencher ambos</span>
+        </div>
+        <div class="inputs-grid-2" id="incomeInputsGrid"></div>
+      </div>
+
+      <!-- Bloco 2: Despesas Separadas -->
+      <div class="card batch-block">
+        <div class="batch-block-title">
+          <h3>2. Despesas Individuais (Saídas)</h3>
+          <span class="gold-tag">Categorias separadas • Sem obrigatoriedade</span>
+        </div>
+        <div class="inputs-grid-3" id="expenseInputsGrid"></div>
+      </div>
+
+      <!-- Bloco 3: Reserva de Emergência -->
+      <div class="card batch-block reserve-block">
+        <div class="batch-block-title">
+          <h3>3. Reserva de Emergência &amp; Poupança</h3>
+          <span class="gold-tag">Segurança Financeira</span>
+        </div>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+          Separe um valor para sua reserva de emergência. Ele será descontado do saldo livre para você não gastar por engano.
+        </p>
+        <div class="inputs-grid-2" id="reserveInputsGrid"></div>
+      </div>
+
+      <!-- Barra Fixa de Prévia e Finalização -->
+      <div class="batch-footer">
+        <div class="preview-stats">
+          <div class="preview-item">
+            <span>Receitas</span>
+            <strong id="prevReceitas" style="color:#86EFAC;">R$ 0,00</strong>
+          </div>
+          <div class="preview-item">
+            <span>Despesas</span>
+            <strong id="prevDespesas" style="color:#FCA5A5;">R$ 0,00</strong>
+          </div>
+          <div class="preview-item">
+            <span>Reserva</span>
+            <strong id="prevReserva" style="color:#FDE68A;">R$ 0,00</strong>
+          </div>
+          <div class="preview-item">
+            <span>Saldo Livre Previsto</span>
+            <strong id="prevSaldo" style="color:#FFFFFF;">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn-finish" onclick="finalizeBatch()">
+          ✓ Finalizar e Salvar Tudo
+        </button>
+      </div>
+    </section>
+  </main>
+
+
+  <div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="edit-modal">
+      <h3 id="editModalTitle">Editar lançamento</h3>
+      <div class="edit-field">
+        <label for="editType">Tipo</label>
+        <select id="editType">
+          <option value="RECEITA">Receita</option>
+          <option value="DESPESA">Despesa</option>
+          <option value="RESERVA">Reserva</option>
+        </select>
+      </div>
+      <div class="edit-field">
+        <label for="editCategory">Categoria</label>
+        <select id="editCategory"></select>
+      </div>
+      <div class="edit-field">
+        <label for="editDate">Data</label>
+        <input type="date" id="editDate" />
+      </div>
+      <div class="edit-field">
+        <label for="editValue">Valor (R$)</label>
+        <input type="number" id="editValue" min="0.01" step="0.01" />
+      </div>
+      <div class="edit-modal-actions">
+        <button type="button" class="btn-cancel-edit" onclick="closeEditModal()">Cancelar</button>
+        <button type="button" class="btn-save-edit" onclick="saveEditedTransaction()">Salvar alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const incomeFields = [
+      { id: 'renda-mensal', nome: 'Renda Mensal (Salário)', cor: '#2E7D5B' },
+      { id: 'renda-extra', nome: 'Renda Extra', cor: '#4A9B78' }
+    ];
+
+    const expenseFields = [
+      { id: 'energia', nome: 'Energia Elétrica', cor: '#14274E' },
+      { id: 'agua', nome: 'Água / Saneamento', cor: '#24427A' },
+      { id: 'gas', nome: 'Gás', cor: '#3B5998' },
+      { id: 'internet', nome: 'Internet', cor: '#5372B2' },
+      { id: 'telefone', nome: 'Telefone / Celular', cor: '#6D8AC4' },
+      { id: 'aluguel', nome: 'Aluguel / Condomínio', cor: '#8C6D46' },
+      { id: 'alimentacao', nome: 'Alimentação / Supermercado', cor: '#A35D3A' },
+      { id: 'transporte', nome: 'Transporte / Combustível', cor: '#2E7D5B' },
+      { id: 'saude', nome: 'Saúde / Farmácia', cor: '#4B8B71' },
+      { id: 'educacao', nome: 'Educação / Faculdade', cor: '#64748B' },
+      { id: 'lazer', nome: 'Lazer / Assinaturas', cor: '#9A7B56' },
+      { id: 'outros', nome: 'Outros Gastos', cor: '#78716C' }
+    ];
+
+    const reserveFields = [
+      { id: 'reserva-emergencia', nome: 'Reserva de Emergência', cor: '#B8964F' },
+      { id: 'reserva-objetivos', nome: 'Meta / Investimento Futuro', cor: '#D4B46A' }
+    ];
+
+    const STORAGE_KEY = 'meusaldo_transactions_v1';
+    let transactions = loadTransactions();
+    let donutInstance = null;
+    let selectedMonth = getLocalDateISO().slice(0, 7);
+    let editingTransactionId = null;
+
+    function loadTransactions() {
+      try {
+        const savedData = localStorage.getItem(STORAGE_KEY);
+        if (!savedData) return [];
+
+        const parsedData = JSON.parse(savedData);
+        if (!Array.isArray(parsedData)) throw new Error('Formato de dados inválido.');
+
+        const validTypes = ['RECEITA', 'DESPESA', 'RESERVA'];
+        const allItemsAreValid = parsedData.every(function (item) {
+          return item &&
+            (typeof item.id === 'number' || typeof item.id === 'string') &&
+            validTypes.includes(item.tipo) &&
+            typeof item.categoria === 'string' &&
+            typeof item.cor === 'string' &&
+            Number.isFinite(item.valor) && item.valor > 0 &&
+            typeof item.data === 'string' &&
+            /^\d{4}-\d{2}-\d{2}$/.test(item.data);
+        });
+
+        if (!allItemsAreValid) throw new Error('Existem lançamentos salvos em um formato inválido.');
+        return parsedData;
+      } catch (error) {
+        console.error('Não foi possível carregar os dados do MeuSaldo:', error);
+        alert('Não foi possível ler os lançamentos salvos neste navegador. Os dados armazenados foram preservados, mas não serão carregados nesta abertura.');
+        return [];
+      }
+    }
+
+    function saveTransactions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+        return true;
+      } catch (error) {
+        console.error('Não foi possível salvar os dados do MeuSaldo:', error);
+        alert('Não foi possível salvar os lançamentos neste navegador. Verifique o espaço disponível e as permissões de armazenamento.');
+        return false;
+      }
+    }
+
+    function formatBRL(val) {
+      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      return parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+
+    function getLocalDateISO() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+
+      return year + '-' + month + '-' + day;
+    }
+
+    function isValidISODate(dateValue) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) return false;
+
+      const parts = dateValue.split('-').map(Number);
+      const date = new Date(parts[0], parts[1] - 1, parts[2]);
+
+      return date.getFullYear() === parts[0] &&
+        date.getMonth() === parts[1] - 1 &&
+        date.getDate() === parts[2];
+    }
+
+    function buildBatchForms() {
+      document.getElementById('batchDate').value = getLocalDateISO();
+
+      const incGrid = document.getElementById('incomeInputsGrid');
+      incGrid.innerHTML = '';
+      incomeFields.forEach(function (item) {
+        incGrid.innerHTML +=
+          '<div class="field-card income-field">' +
+            '<label for="inp-' + item.id + '">' + item.nome + '</label>' +
+            '<div class="money-input-wrap">' +
+              '<span class="money-prefix">R$</span>' +
+              '<input type="number" step="0.01" min="0" id="inp-' + item.id + '" data-type="RECEITA" data-name="' + item.nome + '" data-color="' + item.cor + '" placeholder="0,00" oninput="updateLivePreview()" />' +
+            '</div>' +
+          '</div>';
+      });
+
+      const expGrid = document.getElementById('expenseInputsGrid');
+      expGrid.innerHTML = '';
+      expenseFields.forEach(function (item) {
+        expGrid.innerHTML +=
+          '<div class="field-card">' +
+            '<label for="inp-' + item.id + '">' + item.nome + '</label>' +
+            '<div class="money-input-wrap">' +
+              '<span class="money-prefix">R$</span>' +
+              '<input type="number" step="0.01" min="0" id="inp-' + item.id + '" data-type="DESPESA" data-name="' + item.nome + '" data-color="' + item.cor + '" placeholder="0,00" oninput="updateLivePreview()" />' +
+            '</div>' +
+          '</div>';
+      });
+
+      const resGrid = document.getElementById('reserveInputsGrid');
+      resGrid.innerHTML = '';
+      reserveFields.forEach(function (item) {
+        resGrid.innerHTML +=
+          '<div class="field-card reserve-field">' +
+            '<label for="inp-' + item.id + '">' + item.nome + ' ★</label>' +
+            '<div class="money-input-wrap">' +
+              '<span class="money-prefix">R$</span>' +
+              '<input type="number" step="0.01" min="0" id="inp-' + item.id + '" data-type="RESERVA" data-name="' + item.nome + '" data-color="' + item.cor + '" placeholder="0,00" oninput="updateLivePreview()" />' +
+            '</div>' +
+          '</div>';
+      });
+    }
+
+    function updateLivePreview() {
+      let sumInc = 0;
+      let sumExp = 0;
+      let sumRes = 0;
+
+      document.querySelectorAll('#view-lancar input[type="number"]').forEach(function (inp) {
+        const val = parseFloat(inp.value);
+        if (!isNaN(val) && val > 0) {
+          if (inp.dataset.type === 'RECEITA') sumInc += val;
+          else if (inp.dataset.type === 'RESERVA') sumRes += val;
+          else sumExp += val;
+        }
+      });
+
+      const prevSaldo = sumInc - sumExp - sumRes;
+      document.getElementById('prevReceitas').textContent = formatBRL(sumInc);
+      document.getElementById('prevDespesas').textContent = formatBRL(sumExp);
+      document.getElementById('prevReserva').textContent = formatBRL(sumRes);
+
+      const saldoEl = document.getElementById('prevSaldo');
+      saldoEl.textContent = formatBRL(prevSaldo);
+      saldoEl.style.color = prevSaldo < 0 ? '#FCA5A5' : '#FFFFFF';
+    }
+
+    function finalizeBatch() {
+      const dateInput = document.getElementById('batchDate');
+      const dateVal = dateInput.value;
+
+      if (!isValidISODate(dateVal)) {
+        alert('Informe uma data válida para os lançamentos.');
+        dateInput.focus();
+        return;
+      }
+
+      const inputs = Array.from(
+        document.querySelectorAll('#view-lancar input[type="number"]')
+      );
+      const pendingTransactions = [];
+
+      for (const inp of inputs) {
+        if (inp.value.trim() === '') continue;
+
+        const val = inp.valueAsNumber;
+
+        if (!inp.checkValidity() || !Number.isFinite(val) || val < 0) {
+          alert('Confira os valores informados. Use apenas números válidos, maiores ou iguais a zero, com no máximo duas casas decimais.');
+          inp.focus();
+          return;
+        }
+
+        if (val > 0) {
+          pendingTransactions.push({
+            id: Date.now() + pendingTransactions.length,
+            tipo: inp.dataset.type,
+            categoria: inp.dataset.name,
+            cor: inp.dataset.color,
+            valor: val,
+            data: dateVal
+          });
+        }
+      }
+
+      if (pendingTransactions.length === 0) {
+        alert('Digite pelo menos um valor maior que zero antes de finalizar.');
+        return;
+      }
+
+      const previousTransactions = transactions.slice();
+      transactions.push(...pendingTransactions);
+
+      if (!saveTransactions()) {
+        transactions = previousTransactions;
+        return;
+      }
+
+      inputs.forEach(function (inp) {
+        inp.value = '';
+      });
+
+      updateLivePreview();
+      switchTab('dashboard');
+      renderDashboard();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.view-section').forEach(function (sec) {
+        sec.classList.remove('active');
+      });
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.classList.remove('active');
+      });
+
+      document.getElementById('view-' + tabName).classList.add('active');
+      if (tabName === 'dashboard') {
+        document.getElementById('tabBtnDashboard').classList.add('active');
+      } else {
+        document.getElementById('tabBtnLancar').classList.add('active');
+      }
+    }
+
+    function getFilteredTransactions() {
+      return transactions.filter(function (t) {
+        return typeof t.data === 'string' && t.data.slice(0, 7) === selectedMonth;
+      });
+    }
+
+    function renderDashboard() {
+      const monthTransactions = getFilteredTransactions();
+      const totalReceitas = monthTransactions
+        .filter(function (t) { return t.tipo === 'RECEITA'; })
+        .reduce(function (acc, t) { return acc + t.valor; }, 0);
+
+      const totalDespesas = monthTransactions
+        .filter(function (t) { return t.tipo === 'DESPESA'; })
+        .reduce(function (acc, t) { return acc + t.valor; }, 0);
+
+      const totalReserva = monthTransactions
+        .filter(function (t) { return t.tipo === 'RESERVA'; })
+        .reduce(function (acc, t) { return acc + t.valor; }, 0);
+
+      const saldo = totalReceitas - totalDespesas - totalReserva;
+
+      document.getElementById('kpiReceitas').textContent = formatBRL(totalReceitas);
+      document.getElementById('kpiDespesas').textContent = formatBRL(totalDespesas);
+      document.getElementById('kpiReserva').textContent = formatBRL(totalReserva);
+
+      const saldoEl = document.getElementById('kpiSaldo');
+      const saldoCard = document.getElementById('saldoCard');
+      const alertBanner = document.getElementById('negativeAlert');
+      const saldoStatusText = document.getElementById('saldoStatusText');
+
+      saldoEl.textContent = formatBRL(saldo);
+
+      if (saldo < 0) {
+        saldoEl.classList.add('negative');
+        saldoCard.classList.add('negative-card');
+        alertBanner.classList.add('visible');
+        document.getElementById('alertBalanceBadge').textContent = formatBRL(saldo);
+        saldoStatusText.textContent = 'Alerta: saídas acima das receitas';
+      } else {
+        saldoEl.classList.remove('negative');
+        saldoCard.classList.remove('negative-card');
+        alertBanner.classList.remove('visible');
+        saldoStatusText.textContent = monthTransactions.length ? 'Saldo livre no mês selecionado' : 'Nenhum lançamento neste mês';
+      }
+
+      renderTable(monthTransactions);
+      renderDonut(totalDespesas + totalReserva, monthTransactions);
+    }
+
+    function renderTable(monthTransactions) {
+      const tbody = document.getElementById('txTableBody');
+      tbody.innerHTML = '';
+
+      document.getElementById('txCountBadge').textContent = monthTransactions.length + ' itens';
+
+      if (monthTransactions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:2rem;">Nenhum lançamento encontrado neste mês. Selecione outro mês ou registre um novo lançamento.</td></tr>';
+        return;
+      }
+
+      monthTransactions.forEach(function (tx) {
+        const isReceita = tx.tipo === 'RECEITA';
+        const isReserva = tx.tipo === 'RESERVA';
+        const tr = document.createElement('tr');
+
+        let badgeClass = 'badge-despesa';
+        let badgeLabel = 'Despesa';
+        let valClass = 'val-despesa';
+        let prefix = '−';
+
+        if (isReceita) {
+          badgeClass = 'badge-receita';
+          badgeLabel = 'Receita';
+          valClass = 'val-receita';
+          prefix = '+';
+        } else if (isReserva) {
+          badgeClass = 'badge-reserva';
+          badgeLabel = 'Reserva';
+          valClass = 'val-reserva';
+          prefix = '★';
+        }
+
+        tr.innerHTML =
+          '<td class="tabular" style="color: var(--text-muted); white-space:nowrap;">' + formatDateBR(tx.data) + '</td>' +
+          '<td><span class="cat-main">' + tx.categoria + '</span></td>' +
+          '<td><span class="badge-type ' + badgeClass + '">' + badgeLabel + '</span></td>' +
+          '<td class="tabular ' + valClass + '" style="white-space:nowrap;">' + prefix + ' ' + formatBRL(tx.valor) + '</td>' +
+          '<td style="text-align:right; white-space:nowrap;">' +
+            '<button class="btn-edit" type="button" title="Editar lançamento" aria-label="Editar lançamento" data-action="edit" data-id="' + String(tx.id) + '">Editar</button>' +
+            '<button class="btn-del" type="button" title="Remover item" aria-label="Remover lançamento" data-action="delete" data-id="' + String(tx.id) + '">✕</button>' +
+          '</td>';
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderDonut(totalAlocado, monthTransactions) {
+      document.getElementById('donutTotalCenter').textContent = formatBRL(totalAlocado);
+
+      const allocMap = {};
+      const colorMap = {};
+
+      monthTransactions
+        .filter(function (t) { return t.tipo === 'DESPESA' || t.tipo === 'RESERVA'; })
+        .forEach(function (t) {
+          allocMap[t.categoria] = (allocMap[t.categoria] || 0) + t.valor;
+          colorMap[t.categoria] = t.cor;
+        });
+
+      const labels = Object.keys(allocMap);
+      const dataValues = labels.map(function (lbl) { return allocMap[lbl]; });
+      const colors = labels.map(function (lbl) { return colorMap[lbl]; });
+
+      const legendEl = document.getElementById('donutLegend');
+      legendEl.innerHTML = '';
+
+      if (dataValues.length === 0) {
+        legendEl.innerHTML = '<p style="font-size:0.85rem; color:var(--text-muted);">Preencha suas despesas e reserva para visualizar a distribuição.</p>';
+      } else {
+        labels.forEach(function (lbl, idx) {
+          const val = dataValues[idx];
+          const pct = totalAlocado > 0 ? ((val / totalAlocado) * 100).toFixed(0) : 0;
+          const item = document.createElement('div');
+          item.className = 'legend-item';
+          item.innerHTML =
+            '<div class="legend-left"><span class="legend-dot" style="background:' + colors[idx] + ';"></span><span>' + lbl + ' <small style="color:var(--text-muted);">(' + pct + '%)</small></span></div>' +
+            '<span class="legend-val tabular">' + formatBRL(val) + '</span>';
+          legendEl.appendChild(item);
+        });
+      }
+
+      const ctx = document.getElementById('donutChart').getContext('2d');
+      if (donutInstance) {
+        donutInstance.destroy();
+      }
+
+      donutInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['Sem lançamentos'],
+          datasets: [{
+            data: dataValues.length ? dataValues : [1],
+            backgroundColor: dataValues.length ? colors : ['#E5E2DC'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF',
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          cutout: '72%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: dataValues.length > 0,
+              callbacks: {
+                label: function (context) {
+                  return ' ' + context.label + ': ' + formatBRL(context.raw);
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function getFieldsForType(type) {
+      if (type === 'RECEITA') return incomeFields;
+      if (type === 'RESERVA') return reserveFields;
+      return expenseFields;
+    }
+
+    function updateEditCategories(selectedCategory) {
+      const type = document.getElementById('editType').value;
+      const categorySelect = document.getElementById('editCategory');
+      const fields = getFieldsForType(type);
+
+      categorySelect.innerHTML = '';
+      fields.forEach(function (field) {
+        const option = document.createElement('option');
+        option.value = field.nome;
+        option.textContent = field.nome;
+        option.dataset.color = field.cor;
+        categorySelect.appendChild(option);
+      });
+
+      if (selectedCategory && fields.some(function (field) { return field.nome === selectedCategory; })) {
+        categorySelect.value = selectedCategory;
+      }
+    }
+
+    function editTransaction(id) {
+      const transaction = transactions.find(function (t) { return String(t.id) === String(id); });
+      if (!transaction) {
+        alert('Não foi possível localizar esse lançamento.');
+        return;
+      }
+
+      editingTransactionId = transaction.id;
+      document.getElementById('editType').value = transaction.tipo;
+      updateEditCategories(transaction.categoria);
+      document.getElementById('editDate').value = transaction.data;
+      document.getElementById('editValue').value = transaction.valor;
+      document.getElementById('editModal').classList.add('visible');
+      document.getElementById('editType').focus();
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('visible');
+      editingTransactionId = null;
+    }
+
+    function saveEditedTransaction() {
+      if (editingTransactionId === null) return;
+
+      const type = document.getElementById('editType').value;
+      const category = document.getElementById('editCategory');
+      const date = document.getElementById('editDate').value;
+      const valueInput = document.getElementById('editValue');
+      const value = valueInput.valueAsNumber;
+      const selectedOption = category.options[category.selectedIndex];
+
+      if (!['RECEITA', 'DESPESA', 'RESERVA'].includes(type)) {
+        alert('Selecione um tipo de lançamento válido.');
+        return;
+      }
+
+      if (!selectedOption) {
+        alert('Selecione uma categoria.');
+        category.focus();
+        return;
+      }
+
+      if (!isValidISODate(date)) {
+        alert('Informe uma data válida.');
+        document.getElementById('editDate').focus();
+        return;
+      }
+
+      if (!valueInput.checkValidity() || !Number.isFinite(value) || value <= 0) {
+        alert('Informe um valor maior que zero, com no máximo duas casas decimais.');
+        valueInput.focus();
+        return;
+      }
+
+      const previousTransactions = transactions.slice();
+      transactions = transactions.map(function (transaction) {
+        if (String(transaction.id) !== String(editingTransactionId)) return transaction;
+
+        return {
+          id: transaction.id,
+          tipo: type,
+          categoria: selectedOption.value,
+          cor: selectedOption.dataset.color,
+          valor: value,
+          data: date
+        };
+      });
+
+      if (!saveTransactions()) {
+        transactions = previousTransactions;
+        return;
+      }
+
+      closeEditModal();
+      renderDashboard();
+    }
+
+    function deleteTransaction(id) {
+      const transaction = transactions.find(function (t) { return String(t.id) === String(id); });
+      if (!transaction) return;
+
+      const confirmed = confirm(
+        'Deseja realmente excluir este lançamento?\\n\\n' +
+        transaction.categoria + ' — ' + formatBRL(transaction.valor) + '\\n' +
+        'Data: ' + formatDateBR(transaction.data)
+      );
+      if (!confirmed) return;
+
+      const previousTransactions = transactions.slice();
+      transactions = transactions.filter(function (t) { return String(t.id) !== String(id); });
+
+      if (!saveTransactions()) {
+        transactions = previousTransactions;
+        return;
+      }
+
+      renderDashboard();
+    }
+
+    function clearAllData() {
+      if (!transactions.length) return;
+
+      const confirmed = confirm('Tem certeza de que deseja apagar todos os lançamentos? Essa ação não poderá ser desfeita.');
+      if (!confirmed) return;
+
+      const previousTransactions = transactions.slice();
+      transactions = [];
+
+      if (!saveTransactions()) {
+        transactions = previousTransactions;
+        return;
+      }
+
+      renderDashboard();
+    }
+
+    document.getElementById('txTableBody').addEventListener('click', function (event) {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+
+      const id = button.dataset.id;
+      if (button.dataset.action === 'edit') editTransaction(id);
+      if (button.dataset.action === 'delete') deleteTransaction(id);
+    });
+
+    document.getElementById('editType').addEventListener('change', function () {
+      updateEditCategories();
+    });
+
+    document.getElementById('editModal').addEventListener('click', function (event) {
+      if (event.target.id === 'editModal') closeEditModal();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && document.getElementById('editModal').classList.contains('visible')) {
+        closeEditModal();
+      }
+    });
+
+    const monthFilterInput = document.getElementById('monthFilter');
+    monthFilterInput.value = selectedMonth;
+    monthFilterInput.addEventListener('change', function () {
+      if (!/^\d{4}-\d{2}$/.test(monthFilterInput.value)) return;
+      selectedMonth = monthFilterInput.value;
+      renderDashboard();
+    });
+
+    buildBatchForms();
+    renderDashboard();
+    switchTab('lancar');
+  </script>
+</body>
+</html>
