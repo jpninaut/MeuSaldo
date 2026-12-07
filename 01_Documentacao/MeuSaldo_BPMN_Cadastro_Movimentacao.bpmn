@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_MeuSaldo"
+                  targetNamespace="https://jpninaut.github.io/MeuSaldo/">
+  <bpmn:process id="Processo_CadastroMovimentacao" name="Cadastro de movimentação - MeuSaldo" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Início"/>
+    <bpmn:task id="Task_Acessar" name="Acessar o MeuSaldo"/>
+    <bpmn:task id="Task_Selecionar" name="Selecionar nova movimentação"/>
+    <bpmn:task id="Task_Preencher" name="Preencher tipo, descrição, valor e data"/>
+    <bpmn:exclusiveGateway id="Gateway_Validar" name="Dados válidos?"/>
+    <bpmn:task id="Task_Erro" name="Exibir mensagem de validação"/>
+    <bpmn:task id="Task_Salvar" name="Salvar movimentação no localStorage"/>
+    <bpmn:task id="Task_Atualizar" name="Atualizar painel e extrato"/>
+    <bpmn:endEvent id="EndEvent_1" name="Movimentação registrada"/>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_Acessar"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Acessar" targetRef="Task_Selecionar"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Selecionar" targetRef="Task_Preencher"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Preencher" targetRef="Gateway_Validar"/>
+    <bpmn:sequenceFlow id="Flow_Invalido" name="Não" sourceRef="Gateway_Validar" targetRef="Task_Erro"/>
+    <bpmn:sequenceFlow id="Flow_Retorno" sourceRef="Task_Erro" targetRef="Task_Preencher"/>
+    <bpmn:sequenceFlow id="Flow_Valido" name="Sim" sourceRef="Gateway_Validar" targetRef="Task_Salvar"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_Salvar" targetRef="Task_Atualizar"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_Atualizar" targetRef="EndEvent_1"/>
+  </bpmn:process>
+</bpmn:definitions>
